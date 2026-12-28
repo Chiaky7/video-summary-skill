@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Subtitle-first transcript extraction with local `whisper.cpp` transcription fallback.
 - Bilibili AI-subtitle support via the official Bilibili API (not visible to `yt-dlp`).
-- Dependency-free Markdown → `.docx` converter (`scripts/md2docx.ps1`).
-- Skill installer (`scripts/install.ps1`).
+- Cross-platform, dependency-free Python scripts (standard library only).
+- Markdown → `.docx` converter (`scripts/md2docx.py`).
+- Skill installer (`scripts/install.py`).
 - Bilingual documentation (English / 简体中文).

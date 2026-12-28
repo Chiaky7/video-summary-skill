@@ -9,14 +9,15 @@ description: 视频内容总结。当用户发送视频链接（B站/YouTube等�
 
 ## 依赖工具
 
-全部免 Python。工具路径通过环境变量配置，未设置时回退到 PATH 中的同名命令：
+脚本为纯标准库 Python（零 pip 依赖），配合三个命令行工具。路径通过环境变量配置，未设置时回退到 PATH 中的同名命令：
 
 | 工具 | 环境变量 | 用途 |
 | --- | --- | --- |
+| Python | — | 运行脚本（3.8+，标准库即可） |
 | yt-dlp | `YTDLP` | 抓元数据 / 字幕 / 音频 |
 | ffmpeg | `FFMPEG` | 音频转 16kHz 单声道 WAV |
 | whisper-cli | `WHISPER_CLI` | 无字幕时本地转写 |
-| whisper 模型 | `WHISPER_MODEL` | ggml 模型文件路径（必填） |
+| whisper 模型 | `WHISPER_MODEL` | ggml 模型文件路径（转写兜底必填） |
 
 安装方法见本 skill 目录下的 `references/setup.md`。
 
@@ -27,7 +28,7 @@ description: 视频内容总结。当用户发送视频链接（B站/YouTube等�
 调用本 skill 的提取脚本（封装了「字幕优先 → whisper 兜底 → B站 AI 字幕查询」的完整流程）：
 
 ```powershell
-& "$env:USERPROFILE\.claude\skills\video-summary\scripts\extract.ps1" -Url "<视频url>" -Language zh -OutDir "$env:TEMP\vs"
+python "$env:USERPROFILE\.claude\skills\video-summary\scripts\extract.py" "<视频url>" --language zh --out-dir "$env:TEMP\vs"
 ```
 
 脚本在 `OutDir` 下生成两个文件，用 Read 工具读取：
@@ -49,7 +50,7 @@ description: 视频内容总结。当用户发送视频链接（B站/YouTube等�
 用户要求存成 Word 时，先写成 markdown（`#`/`##`/`###` 标题、`- ` 列表、`**加粗**`），再转换：
 
 ```powershell
-& "$env:USERPROFILE\.claude\skills\video-summary\scripts\md2docx.ps1" -Markdown "<md文件>" -OutDocx "<目标.docx>"
+python "$env:USERPROFILE\.claude\skills\video-summary\scripts\md2docx.py" "<md文件>" "<目标.docx>"
 ```
 
 - 目标 docx 若被占用（用户正开着文件），改存新文件名并告知用户。

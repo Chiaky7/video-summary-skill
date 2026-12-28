@@ -5,7 +5,8 @@
 **A Claude Code skill that turns any video link into a thorough, structured summary — subtitles first, local Whisper transcription as fallback.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20PowerShell-lightgrey.svg)](#)
+[![Python](https://img.shields.io/badge/Python-3.8%2B-3776ab.svg)](#)
+[![Platform](https://img.shields.io/badge/Platform-Cross--platform-lightgrey.svg)](#)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-Skill-8a5cf6.svg)](#)
 
 [English](README.md) · [简体中文](README.zh-CN.md)
@@ -27,7 +28,7 @@ blurb. It follows a subtitle-first pipeline:
    16 kHz mono with `ffmpeg`, and transcribe with `whisper.cpp` (fully local).
 4. **Summarize** the full transcript in order, bolding key concepts.
 5. **Optional Word export** — render the markdown summary to a `.docx` with a
-   dependency-free PowerShell script.
+   dependency-free Python script.
 
 ## Features
 
@@ -35,17 +36,18 @@ blurb. It follows a subtitle-first pipeline:
 - ✅ Bilibili AI-subtitle support (missing from vanilla `yt-dlp`)
 - ✅ Fully local transcription via `whisper.cpp` — nothing leaves your machine
 - ✅ Detailed summaries, not one-liners
-- ✅ Zero Python dependencies — PowerShell + native binaries only
+- ✅ Pure-Python scripts (standard library only — no `pip install` needed)
 - ✅ Markdown → `.docx` export without Word or `pandoc`
+- ✅ Cross-platform: Windows, macOS and Linux
 
 ## Requirements
 
 | Tool | Purpose | Version |
 | --- | --- | --- |
+| [Python](https://www.python.org) | Runs the scripts | 3.8+ (stdlib only) |
 | [yt-dlp](https://github.com/yt-dlp/yt-dlp) | Metadata / subtitles / audio download | any recent |
 | [ffmpeg](https://ffmpeg.org) | Audio resampling to 16 kHz mono WAV | any recent |
 | [whisper.cpp](https://github.com/ggml-org/whisper.cpp) | Local speech-to-text (fallback) | + a ggml model |
-| PowerShell | Orchestration | 5.1+ |
 
 See [`references/setup.md`](references/setup.md) for step-by-step installation,
 including `winget` one-liners.
@@ -54,18 +56,27 @@ including `winget` one-liners.
 
 ### 1. Install the skill into Claude Code
 
-```powershell
+```bash
 git clone https://github.com/<your-account>/video-summary-skill.git
 cd video-summary-skill
-.\scripts\install.ps1
+python scripts/install.py
 ```
 
-`install.ps1` copies `SKILL.md`, `scripts/` and `references/` into
-`~\.claude\skills\video-summary\`.
+`install.py` copies `SKILL.md`, `scripts/` and `references/` into
+`~/.claude/skills/video-summary/`.
 
 ### 2. Point the skill at your tools
 
 Either add the binaries to your `PATH`, or export their full paths:
+
+```bash
+export YTDLP=/path/to/yt-dlp
+export FFMPEG=/path/to/ffmpeg
+export WHISPER_CLI=/path/to/whisper-cli
+export WHISPER_MODEL=/path/to/ggml-medium-q5_0.bin
+```
+
+On Windows (PowerShell):
 
 ```powershell
 $env:YTDLP         = "C:\path\to\yt-dlp.exe"
@@ -73,9 +84,6 @@ $env:FFMPEG        = "C:\path\to\ffmpeg.exe"
 $env:WHISPER_CLI   = "C:\path\to\whisper-cli.exe"
 $env:WHISPER_MODEL = "C:\path\to\ggml-medium-q5_0.bin"
 ```
-
-> Prefer persistent variables? Set them via **Settings → System → Environment
-> Variables** so every Claude Code session sees them.
 
 ### 3. Use it
 
@@ -117,9 +125,9 @@ Trigger phrases include: *总结视频 / 视频总结 / 概括视频 / 这个视
 video-summary-skill/
 ├── SKILL.md                 # Claude Code skill definition
 ├── scripts/
-│   ├── extract.ps1          # subtitle-first extraction + Whisper fallback
-│   ├── md2docx.ps1          # markdown → .docx (no Word / pandoc)
-│   └── install.ps1          # installs the skill into ~/.claude/skills/
+│   ├── extract.py           # subtitle-first extraction + Whisper fallback
+│   ├── md2docx.py           # markdown → .docx (no Word / pandoc)
+│   └── install.py           # installs the skill into ~/.claude/skills/
 ├── references/
 │   └── setup.md             # tool installation guide
 ├── README.md                # this file

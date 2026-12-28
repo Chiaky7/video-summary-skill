@@ -1,8 +1,18 @@
 # Tool Setup
 
-The skill relies on three command-line tools plus a Whisper model. Any recent
-version works; the exact binaries are resolved at runtime via environment
-variables first, then `PATH`.
+The scripts are pure standard-library Python (no `pip install` needed), and
+shell out to three command-line tools plus a Whisper model. Exact binaries are
+resolved at runtime via environment variables first, then `PATH`.
+
+## 0. Python
+
+Any Python 3.8+ works. On Windows:
+
+```powershell
+winget install Python.Python.3.12
+```
+
+Verify with `python --version`.
 
 ## 1. yt-dlp
 
@@ -10,7 +20,7 @@ variables first, then `PATH`.
 winget install yt-dlp.yt-dlp
 ```
 
-Or download the standalone `yt-dlp.exe` from
+Or download the standalone binary from
 <https://github.com/yt-dlp/yt-dlp/releases>.
 
 ## 2. ffmpeg
@@ -23,7 +33,7 @@ Or download a build from <https://ffmpeg.org/download.html>.
 
 ## 3. whisper.cpp
 
-Download `whisper-cli.exe` from
+Download `whisper-cli` from
 <https://github.com/ggml-org/whisper.cpp/releases>, and a ggml model from
 <https://huggingface.co/ggerganov/whisper.cpp/tree/main>.
 
@@ -35,8 +45,8 @@ For good Chinese results, `ggml-medium-q5_0.bin` is a sensible default.
 ## 4. Point the skill at them
 
 Either add the binaries to your `PATH`, or set the environment variables below
-to their full paths (via **Settings → System → Environment Variables**, so
-every Claude Code session sees them):
+to their full paths (on Windows via **Settings → System → Environment
+Variables**, so every Claude Code session sees them):
 
 | Variable | Example |
 | --- | --- |

@@ -14,10 +14,10 @@ feature requests, and pull requests are all welcome.
 ## Guidelines
 
 - Keep `SKILL.md` deterministic and machine-readable; it is consumed by Claude Code.
-- Prefer dependency-free PowerShell scripts (no Python, no external modules).
+- Prefer dependency-free Python scripts (standard library only, no third-party packages).
 - Preserve the "subtitles first, transcription fallback" behavior.
 - Add or update `CHANGELOG.md` under an `Unreleased` heading.
-- Follow the existing code style: camelCase functions, `param()` blocks, comment-based help.
+- Follow the existing code style: snake_case functions, `argparse` CLIs, PEP 8.
 
 ## Reporting issues
 

@@ -5,7 +5,8 @@
 **一个 Claude Code 技能：把任意视频链接变成一份覆盖全部要点的结构化总结——优先抓字幕，无字幕则用本地 Whisper 转写兜底。**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20PowerShell-lightgrey.svg)](#)
+[![Python](https://img.shields.io/badge/Python-3.8%2B-3776ab.svg)](#)
+[![Platform](https://img.shields.io/badge/Platform-Cross--platform-lightgrey.svg)](#)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-Skill-8a5cf6.svg)](#)
 
 [English](README.md) · [简体中文](README.zh-CN.md)
@@ -24,7 +25,7 @@
 3. **本地转写兜底**——下载音频，用 `ffmpeg` 转成 16 kHz 单声道，再用
    `whisper.cpp` 转写（全程本地）。
 4. 按顺序**总结**完整文本，关键概念加粗。
-5. **可选导出 Word**——用零依赖的 PowerShell 脚本把 Markdown 渲染成 `.docx`。
+5. **可选导出 Word**——用零依赖的 Python 脚本把 Markdown 渲染成 `.docx`。
 
 ## 特性
 
@@ -32,17 +33,18 @@
 - ✅ 支持 B 站 AI 字幕（原生 `yt-dlp` 拿不到）
 - ✅ 全程本地转写（`whisper.cpp`），内容不出本机
 - ✅ 详尽总结，而非一句话概括
-- ✅ 零 Python 依赖——只用 PowerShell + 原生二进制
+- ✅ 纯 Python 脚本（仅标准库，无需 `pip install`）
 - ✅ 无需 Word 或 `pandoc` 的 Markdown → `.docx` 导出
+- ✅ 跨平台：Windows、macOS、Linux
 
 ## 环境要求
 
 | 工具 | 用途 | 版本 |
 | --- | --- | --- |
+| [Python](https://www.python.org) | 运行脚本 | 3.8+（仅标准库） |
 | [yt-dlp](https://github.com/yt-dlp/yt-dlp) | 元数据 / 字幕 / 音频下载 | 任意较新版本 |
 | [ffmpeg](https://ffmpeg.org) | 音频重采样为 16 kHz 单声道 WAV | 任意较新版本 |
 | [whisper.cpp](https://github.com/ggml-org/whisper.cpp) | 本地语音转写（兜底） | + 一个 ggml 模型 |
-| PowerShell | 流程编排 | 5.1+ |
 
 分步安装说明（含 `winget` 一行命令）见 [`references/setup.md`](references/setup.md)。
 
@@ -50,18 +52,27 @@
 
 ### 1. 把技能装进 Claude Code
 
-```powershell
+```bash
 git clone https://github.com/<你的账号>/video-summary-skill.git
 cd video-summary-skill
-.\scripts\install.ps1
+python scripts/install.py
 ```
 
-`install.ps1` 会把 `SKILL.md`、`scripts/` 和 `references/` 复制到
-`~\.claude\skills\video-summary\`。
+`install.py` 会把 `SKILL.md`、`scripts/` 和 `references/` 复制到
+`~/.claude/skills/video-summary/`。
 
 ### 2. 告诉技能工具在哪
 
 要么把二进制加入 `PATH`，要么导出它们的完整路径：
+
+```bash
+export YTDLP=/path/to/yt-dlp
+export FFMPEG=/path/to/ffmpeg
+export WHISPER_CLI=/path/to/whisper-cli
+export WHISPER_MODEL=/path/to/ggml-medium-q5_0.bin
+```
+
+Windows（PowerShell）：
 
 ```powershell
 $env:YTDLP         = "C:\path\to\yt-dlp.exe"
@@ -69,8 +80,6 @@ $env:FFMPEG        = "C:\path\to\ffmpeg.exe"
 $env:WHISPER_CLI   = "C:\path\to\whisper-cli.exe"
 $env:WHISPER_MODEL = "C:\path\to\ggml-medium-q5_0.bin"
 ```
-
-> 想持久生效？在 **设置 → 系统 → 环境变量** 里配置，这样每次 Claude Code 会话都能读到。
 
 ### 3. 开始使用
 
@@ -112,9 +121,9 @@ $env:WHISPER_MODEL = "C:\path\to\ggml-medium-q5_0.bin"
 video-summary-skill/
 ├── SKILL.md                 # Claude Code 技能定义
 ├── scripts/
-│   ├── extract.ps1          # 字幕优先提取 + Whisper 兜底
-│   ├── md2docx.ps1          # Markdown → .docx（无需 Word / pandoc）
-│   └── install.ps1          # 安装技能到 ~/.claude/skills/
+│   ├── extract.py           # 字幕优先提取 + Whisper 兜底
+│   ├── md2docx.py           # Markdown → .docx（无需 Word / pandoc）
+│   └── install.py           # 安装技能到 ~/.claude/skills/
 ├── references/
 │   └── setup.md             # 工具安装指南
 ├── README.md                # 英文文档

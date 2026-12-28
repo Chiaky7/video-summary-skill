@@ -1,0 +1,17 @@
+# --- Temp / build artifacts ---
+tmp/
+*.tmp
+*.log
+audio/
+sub.*
+transcript.txt
+metadata.json
+
+# --- OS ---
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# --- Editors ---
+.vscode/
+.idea/
